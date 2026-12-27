@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="IPTV Manager — a simple subscription list with durations, servers, prices and paid status." />
+  <title>IPTV Manager</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta name="theme-color" content="#147a4b" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="12" rx="2.5"/>
+            <path d="M8 20h8M12 17v3"/>
+            <path d="M7.5 10.5h9M7.5 13h5.5"/>
+          </svg>
+        </span>
+        <div>
+          <h1>IPTV Manager</h1>
+          <p>Simple subscription tracking</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="today-chip" aria-label="Today's date">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15" rx="2.5"/>
+            <path d="M8 3v4M16 3v4M3.5 9.5h17"/>
+          </svg>
+          <span id="todayLabel"></span>
+        </div>
+        <button type="button" class="btn btn-primary" id="addBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>Add</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="summary" aria-label="Subscription summary">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Total Subscriptions</span>
+            <span class="stat-icon icon-total" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/>
+                <circle cx="10" cy="8" r="3"/>
+                <path d="M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 5.2a3 3 0 0 1 0 5.6"/>
+              </svg>
+            </span>
+          </div>
+          <p class="stat-value" id="totalCount">0</p>
+          <p class="stat-meta" id="countMeta">No subscriptions yet</p>
+        </article>
+
+        <article class="stat-card stat-paid">
+          <div class="stat-top">
+            <span class="stat-label">Total Paid</span>
+            <span class="stat-icon icon-paid" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m5 12.5 4.5 4.5L19 7.5"/>
+              </svg>
+            </span>
+          </div>
+          <p class="stat-value" id="totalPaid">$0.00</p>
+          <p class="stat-meta" id="paidMeta">0 paid</p>
+        </article>
+
+        <article class="stat-card stat-unpaid">
+          <div class="stat-top">
+            <span class="stat-label">Total Unpaid</span>
+            <span class="stat-icon icon-unpaid" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8"/>
+                <path d="M12 8v4.5M12 15.5h.01"/>
+              </svg>
+            </span>
+          </div>
+          <p class="stat-value" id="totalUnpaid">$0.00</p>
+          <p class="stat-meta" id="unpaidMeta">0 unpaid</p>
+        </article>
+      </section>
+
+      <section class="card table-card" aria-labelledby="tableTitle">
+        <div class="card-head table-head">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"/>
+              <path d="m16 16 4 4"/>
+            </svg>
+            <input type="search" id="searchInput" placeholder="Search by name…" autocomplete="off" aria-label="Search subscriptions by name" />
+          </div>
+          <div class="head-tools">
+            <span class="sort-label" id="rowCount">0 entries</span>
+            <button type="button" class="btn btn-secondary btn-compact" id="manageServersBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7h10M18 7h2M4 17h2M10 17h10"/>
+                <circle cx="16" cy="7" r="2.2"/>
+                <circle cx="8" cy="17" r="2.2"/>
+              </svg>
+              <span>Servers</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="subTable">
+            <caption class="sr-only">IPTV subscriptions with date, name, box, duration, server, price and paid status</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Name</th>
+                <th scope="col" class="center">Box</th>
+                <th scope="col">M/YR</th>
+                <th scope="col">Server</th>
+                <th scope="col" class="num">Price</th>
+                <th scope="col" class="center">Paid</th>
+                <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="subBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="12" rx="2.5"/>
+              <path d="M8 20h8M12 17v3M7.5 10.5h9M7.5 13h5.5"/>
+            </svg>
+          </span>
+          <h3 id="emptyTitle">No subscriptions yet</h3>
+          <p id="emptyText">Add your first subscription and it will appear here.</p>
+          <button type="button" class="btn btn-secondary" id="emptyAddBtn">Add your first subscription</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span class="saved-dot" aria-hidden="true"></span>
+      Saved automatically in this browser — no account needed.
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">Add subscription</h2>
+        <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="subForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="fDate">Date</label>
+            <input type="date" id="fDate" name="date" required />
+          </div>
+          <div class="field field-name">
+            <label for="fName">Name</label>
+            <input type="text" id="fName" name="name" maxlength="80" placeholder="Customer name" autocomplete="off" required />
+          </div>
+          <div class="field field-box">
+            <label for="fBox">Box</label>
+            <label class="check-field">
+              <input type="checkbox" id="fBox" name="box" />
+              <span>Box included</span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="fDuration">M/YR</label>
+            <select id="fDuration" name="duration">
+              <option value="1m">1m</option>
+              <option value="2m">2m</option>
+              <option value="3m">3m</option>
+              <option value="4m">4m</option>
+              <option value="5m">5m</option>
+              <option value="6m">6m</option>
+              <option value="7m">7m</option>
+              <option value="8m">8m</option>
+              <option value="9m">9m</option>
+              <option value="10m">10m</option>
+              <option value="11m">11m</option>
+              <option value="1y">1y</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fServer">Server</label>
+            <select id="fServer" name="server"></select>
+          </div>
+          <div class="field">
+            <label for="fPrice">Price</label>
+            <div class="input-prefix">
+              <span aria-hidden="true">$</span>
+              <input type="number" id="fPrice" name="price" min="0" step="0.01" placeholder="0.00" inputmode="decimal" autocomplete="off" />
+            </div>
+          </div>
+          <div class="field field-paid">
+            <label for="fPaid">Paid</label>
+            <label class="check-field">
+              <input type="checkbox" id="fPaid" name="paid" />
+              <span>Payment received</span>
+            </label>
+          </div>
+        </div>
+        <p class="form-error" id="formError" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Add subscription</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="serverBackdrop" hidden>
+    <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="serverModalTitle">
+      <div class="modal-head">
+        <h2 id="serverModalTitle">Manage servers</h2>
+        <button type="button" class="icon-btn" id="serverCloseBtn" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="server-manager">
+        <div class="server-add-row">
+          <input type="text" id="newServerInput" maxlength="40" placeholder="New server name…" autocomplete="off" aria-label="New server name" />
+          <button type="button" class="btn btn-primary btn-compact" id="addServerBtn">Add</button>
+        </div>
+        <ul class="server-list" id="serverList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
